@@ -33,6 +33,14 @@
   });
   show('atlantico');
 
+  // Texte je Sprache (index.html = de, es.html = es, en.html = en)
+  var T = {
+    de: { book: 'Vormerken', yearJoin: ' ', sep: '.', to: ' bis ', thanks: 'Danke! Vorgemerkt: ', proto: '. Dies ist ein Prototyp, Ihre Angaben wurden nicht gesendet.' },
+    en: { book: 'Add to list', yearJoin: ' ', sep: '/', to: ' to ', thanks: 'Thank you! On the list: ', proto: '. This is a prototype, your details have not been sent.' },
+    es: { book: 'Apuntarme', yearJoin: ' de ', sep: '/', to: ' al ', thanks: '¡Gracias! Anotado: ', proto: '. Esto es un prototipo, sus datos no se han enviado.' }
+  }[document.documentElement.lang] || null;
+  if (!T) return;
+
   var form = document.getElementById('interest');
   var tourSel = form && form.querySelector('select[name="tour"]');
   var terminSel = form && form.querySelector('select[name="termin"]');
@@ -45,12 +53,12 @@
       var a = li.querySelector('a[data-tour]');
       var d = li.querySelector('.date');
       if (!a || !d) return;
-      var t = { tour: a.dataset.tour, id: year + '-' + i, label: d.textContent.trim() + ' ' + year };
+      var t = { tour: a.dataset.tour, id: year + '-' + i, label: d.textContent.trim() + T.yearJoin + year };
       termine.push(t);
       var book = document.createElement('a');
       book.href = '#anfrage';
       book.className = 'date-book';
-      book.textContent = 'Vormerken';
+      book.textContent = T.book;
       book.addEventListener('click', function () { setTour(t.tour, t.id); });
       li.querySelector('.date-tour').appendChild(book);
     });
@@ -87,12 +95,12 @@
     var wann = '';
     if (tourSel.value === 'mieten') {
       var v = form.miete_von.value, b = form.miete_bis.value;
-      var fmt = function (x) { var p = x.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; };
-      if (v && b) wann = ', ' + fmt(v) + ' bis ' + fmt(b);
+      var fmt = function (x) { var p = x.split('-'); return p[2] + T.sep + p[1] + T.sep + p[0]; };
+      if (v && b) wann = ', ' + fmt(v) + T.to + fmt(b);
     } else if (terminSel.value) {
       wann = ', ' + terminSel.options[terminSel.selectedIndex].text;
     }
-    msg.textContent = 'Danke! Vorgemerkt: ' + was + wann + '. Dies ist ein Prototyp, Ihre Angaben wurden nicht gesendet.';
+    msg.textContent = T.thanks + was + wann + T.proto;
     msg.hidden = false;
   });
 })();
